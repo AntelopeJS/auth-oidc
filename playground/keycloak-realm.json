@@ -1,0 +1,34 @@
+{
+  "realm": "antelopejs",
+  "enabled": true,
+  "users": [
+    {
+      "username": "ada",
+      "enabled": true,
+      "email": "ada@example.com",
+      "emailVerified": true,
+      "firstName": "Ada",
+      "lastName": "Lovelace",
+      "credentials": [{ "type": "password", "value": "playground" }]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "web",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "my-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "my-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

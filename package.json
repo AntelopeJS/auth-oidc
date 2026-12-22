@@ -33,7 +33,7 @@
     "provenance": true
   },
   "scripts": {
-    "benchmark": "pnpm run build && node scripts/benchmark.mts",
+    "benchmark": "pnpm run build && node dist/test/benchmark.js",
     "build": "rimraf dist && tsc",
     "dev": "ajs project dev -w -p playground",
     "format": "oxfmt .",

@@ -16,7 +16,6 @@ import { answers, Subject } from "./subject";
 const encode = (value: JwtHeader): string =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
-/** The claims of a valid token under another header, with the signature `sign` makes. */
 function resign(
   token: string,
   header: JwtHeader,

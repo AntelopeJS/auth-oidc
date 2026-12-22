@@ -10,7 +10,6 @@ const ClientId = "1example23456789";
 const Origin = "https://app.example.com";
 const Api = "https://api.example.com";
 
-/** What a provider puts in its tokens, and the config that reads them. */
 interface Case {
   name: string;
   config: Omit<IssuerConfig, "issuer">;

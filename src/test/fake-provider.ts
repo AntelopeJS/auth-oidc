@@ -13,7 +13,6 @@ import { type Algorithm, type JwtHeader, sign } from "jsonwebtoken";
 
 export const Audience = "https://api.example.com";
 
-/** A key pair of a provider, with the ID it publishes the public key under. */
 export interface ProviderKey {
   kid: string;
   privateKey: KeyObject;

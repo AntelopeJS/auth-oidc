@@ -43,7 +43,6 @@ function isClaimsSet(payload: Jwt["payload"] | null): payload is JwtPayload {
   );
 }
 
-/** Reads what picks the key, and refuses what no key could verify. */
 function readToken(token: string): UnverifiedToken {
   const decoded = decodeToken(token);
   if (!decoded) {
@@ -83,7 +82,6 @@ function accepts(accepted: ReadonlySet<unknown>, values: unknown[]): boolean {
   return values.some((value) => accepted.has(value));
 }
 
-/** Checks what the signature does not prove: that the token is for this application. */
 function checkRecipient(claims: JsonObject, trusted: TrustedIssuer): void {
   const { audiences, authorizedParties } = trusted;
   if (audiences.size === 0 && claims.aud !== undefined) {

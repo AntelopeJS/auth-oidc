@@ -12,21 +12,15 @@ const AlgorithmsByKeyType = new Map<string | undefined, Algorithm[]>([
   ["ec", ["ES256", "ES384", "ES512"]],
 ]);
 
-/** The algorithms the module accepts, all asymmetric. */
 export const AcceptedAlgorithms: ReadonlySet<string> = new Set(
   [...AlgorithmsByKeyType.values()].flat(),
 );
 
-/** A published key and the algorithms it may verify. */
 export interface SigningKey {
   key: KeyObject;
   algorithms: Algorithm[];
 }
 
-/**
- * What a key ID stands for: a key, no key the provider publishes, or no answer
- * from the provider to tell.
- */
 type KeyLookup = SigningKey | "unknown" | "unavailable";
 
 const JwkMembers = ["kty", "use", "alg", "crv", "n", "e", "x", "y"] as const;
@@ -78,7 +72,6 @@ function parseKey(jwk: PublishedKey): KeyObject | undefined {
   }
 }
 
-/** The key of a JWKS entry, unless it does not sign tokens the module accepts. */
 function readSigningKey(jwk: PublishedKey): SigningKey | undefined {
   const key = parseKey(jwk);
   if (!key || (jwk.use !== undefined && jwk.use !== "sig")) {

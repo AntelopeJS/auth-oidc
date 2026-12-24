@@ -1,0 +1,93 @@
+{
+  "name": "@antelopejs/auth-oidc",
+  "version": "0.1.0",
+  "description": "OpenID Connect module for AntelopeJS, implementing the Auth interface: verifies the tokens of Auth0, Clerk, Keycloak or Amazon Cognito against their published keys",
+  "keywords": [
+    "antelopejs",
+    "auth",
+    "auth0",
+    "authentication",
+    "clerk",
+    "cognito",
+    "jwks",
+    "jwt",
+    "keycloak",
+    "oidc",
+    "openid-connect"
+  ],
+  "homepage": "https://interfaces.antelopejs.com/docs/auth/introduction",
+  "bugs": {
+    "url": "https://github.com/AntelopeJS/auth-oidc/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AntelopeJS/auth-oidc.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "dist/index.js",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "benchmark": "pnpm run build && node dist/test/benchmark.js",
+    "build": "rimraf dist && tsc",
+    "dev": "ajs project dev -w -p playground",
+    "format": "oxfmt .",
+    "lint:fix": "oxlint --fix",
+    "lint": "oxlint",
+    "prepack": "pnpm run build",
+    "release": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run prepack && release-it",
+    "test": "pnpm run build && node scripts/test.mts",
+    "format:check": "oxfmt --check .",
+    "knip": "knip",
+    "prepare": "node -e \"const{existsSync}=require('fs'),{spawnSync}=require('child_process');const env=Object.assign({},process.env,{GIT_DIR:'.git',GIT_WORK_TREE:'.'});const run=(command,stdio)=>spawnSync(command,{env,stdio,shell:true}).status;if(existsSync('.git')&&run('git rev-parse --git-dir','ignore')===0&&run('lefthook version','ignore')===0)process.exitCode=run('lefthook install','inherit')\"",
+    "checks": "antelopejs-checks",
+    "size": "antelopejs-check-size",
+    "sync": "antelopejs-sync",
+    "sync:check": "antelopejs-sync --check",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p ./playground/tsconfig.config.json && tsc --noEmit -p ./scripts/tsconfig.json",
+    "suppressions": "antelopejs-suppressions",
+    "suppressions:update": "antelopejs-suppressions --update",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
+  },
+  "dependencies": {
+    "@antelopejs/interface-api": "~0.4.0",
+    "@antelopejs/interface-auth": "~0.3.0",
+    "@antelopejs/interface-core": "~0.5.1",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "@antelopejs/auth-jwt": "~1.3.0",
+    "@antelopejs/core": "~1.26.0",
+    "@antelopejs/tooling-configs": "~0.11.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.19.15",
+    "eslint-plugin-perfectionist": "^5.11.0",
+    "knip": "^6.34.0",
+    "lefthook": "^2.2.2",
+    "mocha": "^12.0.3",
+    "oxfmt": "^0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "release-it": "^21.0.0",
+    "release-it-changelogen": "^0.1.0",
+    "rimraf": "^6.1.3",
+    "testcontainers": "^12.2.3",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "antelopeJs": {
+    "implements": [
+      "@antelopejs/interface-auth"
+    ],
+    "test": "src/test/antelope.test.ts",
+    "docs": {
+      "standard": true
+    }
+  }
+}

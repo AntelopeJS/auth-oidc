@@ -1,0 +1,8 @@
+packages:
+  - "./"
+  - "playground"
+allowBuilds:
+  lefthook: false
+minimumReleaseAgeExclude:
+  - "@antelopejs/*"
+minimumReleaseAge: 1440

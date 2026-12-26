@@ -4,8 +4,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import * as authJwt from "@antelopejs/auth-jwt";
+import { ImplementInterface } from "@antelopejs/interface-core";
+import * as runtime from "@antelopejs/interface-core/runtime";
 import type { AuthClaims } from "@antelopejs/interface-auth";
-import { JWTHandler } from "@antelopejs/auth-jwt/dist/jwt";
 
 import { Audience, FakeProvider, rsaKey } from "./fake-provider";
 import { Subject } from "./subject";
@@ -35,6 +37,14 @@ async function verificationsPerSecond(
 }
 
 async function main(): Promise<void> {
+  void ImplementInterface(runtime, {
+    GetRuntimeInfo: async () => ({
+      dev: false,
+      projectPath: process.cwd(),
+      env: "production",
+    }),
+    RegisterDevServer: async () => {},
+  });
   const key = rsaKey("benchmark");
   const provider = new FakeProvider(key);
   const folder = mkdtempSync(join(tmpdir(), "auth-oidc-benchmark-"));
@@ -46,7 +56,7 @@ async function main(): Promise<void> {
       signKey,
       key.privateKey.export({ type: "pkcs8", format: "pem" }),
     );
-    const jwt = new JWTHandler({
+    await authJwt.construct({
       signKey,
       verifyKey: signKey,
       verifyOptions: {
@@ -55,7 +65,7 @@ async function main(): Promise<void> {
         audience: Audience,
       },
     });
-    await jwt.loadKeys();
+    const jwt = authJwt.getJWTHandler();
     const { verifier } = new Subject({
       issuer: provider.issuer,
       audience: Audience,

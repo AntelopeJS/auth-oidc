@@ -155,9 +155,10 @@ export interface SigningKeysOptions {
 }
 
 /**
- * The signing keys of one issuer. It fetches them again when they are ten
- * minutes old, and when a token names a key it does not hold, at most once per
- * ten seconds. It keeps the keys it has while the provider does not answer.
+ * The signing keys of one issuer. It fetches them again when a lookup finds
+ * them ten minutes old, without making that lookup wait, and when a token names
+ * a key it does not hold, at most once per ten seconds. It keeps the keys it has
+ * while the provider does not answer.
  */
 export class SigningKeys {
   private keys: ReadonlyMap<string, SigningKey> = new Map();

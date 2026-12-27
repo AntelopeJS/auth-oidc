@@ -137,12 +137,20 @@ issuers: [
 - A user who still has to choose an organization gets a valid token with `sts: "pending"`. Refuse it in a validator if your application requires an organization:
 
 ```typescript
-import { CreateAuthDecorator } from "@antelopejs/interface-auth";
+import { HTTPResult } from "@antelopejs/interface-api";
+import {
+  type AuthSource,
+  CreateAuthDecorator,
+} from "@antelopejs/interface-auth";
+
+const bearer: AuthSource = (request) =>
+  request.headers.authorization?.replace(/^Bearer /i, "");
 
 export const ActiveUser = CreateAuthDecorator({
+  source: bearer,
   validator: (claims) => {
     if (typeof claims === "string" || claims.sts === "pending") {
-      throw new Error("The session is not active");
+      throw new HTTPResult(403, "Forbidden (the session is not active)");
     }
     return claims;
   },

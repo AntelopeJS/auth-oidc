@@ -143,6 +143,16 @@ describe("the signing keys of a provider that fails", () => {
     );
   });
 
+  it("say why a provider on localhost cannot be reached", async () => {
+    await provider.stop();
+    const issuer = provider.issuer.replace("127.0.0.1", "localhost");
+    const local = new Subject({ issuer, audience: Audience });
+
+    await local.verifier.fetchKeys();
+
+    assert.match(local.warnings[0] ?? "", /fetch failed: .*ECONNREFUSED/);
+  });
+
   it("answer 503 until the provider answers for the first time", async () => {
     await provider.stop();
     await assert.rejects(

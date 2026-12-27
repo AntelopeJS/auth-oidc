@@ -138,9 +138,13 @@ function describe(cause: unknown): string {
   if (!(cause instanceof Error)) {
     return String(cause);
   }
+  const message =
+    cause instanceof AggregateError
+      ? cause.errors.map(describe).join(", ")
+      : cause.message;
   return cause.cause === undefined
-    ? cause.message
-    : `${cause.message}: ${describe(cause.cause)}`;
+    ? message
+    : `${message}: ${describe(cause.cause)}`;
 }
 
 export interface SigningKeysOptions {

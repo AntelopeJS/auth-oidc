@@ -137,12 +137,20 @@ issuers: [
 - A user who still has to choose an organization gets a valid token with `sts: "pending"`. Refuse it in a validator if your application requires an organization:
 
 ```typescript
-import { CreateAuthDecorator } from "@antelopejs/interface-auth";
+import { HTTPResult } from "@antelopejs/interface-api";
+import {
+  type AuthSource,
+  CreateAuthDecorator,
+} from "@antelopejs/interface-auth";
+
+const bearer: AuthSource = (request) =>
+  request.headers.authorization?.replace(/^Bearer /i, "");
 
 export const ActiveUser = CreateAuthDecorator({
+  source: bearer,
   validator: (claims) => {
     if (typeof claims === "string" || claims.sts === "pending") {
-      throw new Error("The session is not active");
+      throw new HTTPResult(403, "Forbidden (the session is not active)");
     }
     return claims;
   },
@@ -191,7 +199,7 @@ It does not ask the provider about each token, so a token revoked before it expi
 
 ## How it keeps the keys
 
-The module fetches the keys of every issuer when the project starts, and again when they are ten minutes old. Requests do not wait for that refresh.
+The module fetches the keys of every issuer when the project starts. No timer refreshes them: the first request that uses keys ten minutes old or older starts a new fetch. That request does not wait, so the old keys check it, even if the provider withdrew one of them since.
 
 A token that names a key the module does not hold triggers a fetch, so a rotated key works at once. These fetches start at most once per ten seconds and issuer, however many unknown keys the tokens name. A key that appears within ten seconds of the last fetch waits for the next one.
 

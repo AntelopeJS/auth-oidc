@@ -6,6 +6,7 @@ import {
   Audience,
   ecKey,
   FakeProvider,
+  nowInSeconds,
   type ProviderKey,
   publish,
   rsaKey,
@@ -26,7 +27,6 @@ function resign(
 }
 
 const provider = new FakeProvider(rsaKey("current"));
-const now = Math.floor(Date.now() / 1000);
 
 function trusting(): Subject {
   return new Subject({ issuer: provider.issuer, audience: Audience });
@@ -36,7 +36,11 @@ describe("OidcVerifier.verify", () => {
   serve(provider);
 
   it("resolves the claims of a valid token", async () => {
-    const claims = { sub: "user-7", roles: ["admin"], exp: now + 60 };
+    const claims = {
+      sub: "user-7",
+      roles: ["admin"],
+      exp: nowInSeconds() + 60,
+    };
 
     assert.deepStrictEqual(
       await trusting().verifier.verify(provider.token(claims)),
@@ -65,8 +69,11 @@ describe("OidcVerifier.verify", () => {
   });
 
   it("honours the options of ValidateRaw", async () => {
-    const expired = provider.token({ exp: now - 60, iat: now - 120 });
-    const early = provider.token({ nbf: now + 60 });
+    const expired = provider.token({
+      exp: nowInSeconds() - 60,
+      iat: nowInSeconds() - 120,
+    });
+    const early = provider.token({ nbf: nowInSeconds() + 60 });
 
     await trusting().verifier.verify(expired, { ignoreExpiration: true });
     await trusting().verifier.verify(early, { ignoreNotBefore: true });
@@ -105,8 +112,12 @@ describe("OidcVerifier.verify", () => {
 });
 
 const refused: [string, string, () => string][] = [
-  ["expired", "jwt expired", () => provider.token({ exp: now - 1 })],
-  ["not yet valid", "jwt not active", () => provider.token({ nbf: now + 60 })],
+  ["expired", "jwt expired", () => provider.token({ exp: nowInSeconds() - 1 })],
+  [
+    "not yet valid",
+    "jwt not active",
+    () => provider.token({ nbf: nowInSeconds() + 60 }),
+  ],
   [
     "without expiration",
     "jwt has no expiration",

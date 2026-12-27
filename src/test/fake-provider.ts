@@ -51,7 +51,7 @@ function isAddressInfo(
   return typeof address === "object" && address !== null;
 }
 
-const nowInSeconds = (): number => Math.floor(Date.now() / 1000);
+export const nowInSeconds = (): number => Math.floor(Date.now() / 1000);
 
 /** An OpenID Connect provider on a loopback port that counts what it serves. */
 export class FakeProvider {

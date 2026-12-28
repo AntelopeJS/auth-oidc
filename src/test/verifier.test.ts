@@ -86,6 +86,17 @@ describe("OidcVerifier.verify", () => {
     );
   });
 
+  it("accepts each of two keys published under one key ID", async () => {
+    const keys = [rsaKey("shared"), ecKey("shared")];
+    provider.published.push(...keys.map(publish));
+    const { verifier } = trusting();
+
+    for (const key of keys) {
+      const claims = await verifier.verify(provider.token({}, {}, key));
+      assert.strictEqual(claims.sub, "user-1");
+    }
+  });
+
   it("checks a token against its own issuer when several are trusted", async () => {
     const other = new FakeProvider(rsaKey(provider.key.kid));
     await other.start();

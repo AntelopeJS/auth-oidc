@@ -20,6 +20,7 @@ interface Issuer {
 }
 
 interface UnverifiedToken {
+  algorithm: string;
   kid: string;
   issuer: string | undefined;
   claims: JsonObject;
@@ -64,7 +65,12 @@ function readToken(token: string): UnverifiedToken {
   if (payload.exp === undefined) {
     throw forbidden("jwt has no expiration");
   }
-  return { kid: header.kid, issuer: payload.iss, claims: payload };
+  return {
+    algorithm: header.alg,
+    kid: header.kid,
+    issuer: payload.iss,
+    claims: payload,
+  };
 }
 
 /**
@@ -149,20 +155,24 @@ export class OidcVerifier {
     if (!token) {
       throw new HTTPResult(UnauthorizedStatusCode, "Unauthorized");
     }
-    const { kid, issuer: name, claims } = readToken(token);
+    const { algorithm, kid, issuer: name, claims } = readToken(token);
     const issuer = this.issuers.get(name);
     if (!issuer) {
       throw forbidden("jwt issuer invalid");
     }
-    const key = await issuer.keys.find(kid);
-    if (key === "unavailable") {
+    const published = await issuer.keys.find(kid);
+    if (published === "unavailable") {
       throw new HTTPResult(
         UnavailableStatusCode,
         "Service Unavailable (the identity provider does not answer)",
       );
     }
-    if (key === "unknown") {
+    if (published === "unknown") {
       throw forbidden("jwt names an unknown key");
+    }
+    const key = published.get(algorithm);
+    if (!key) {
+      throw forbidden("invalid algorithm");
     }
     checkSignatureAndTimes(token, key, options);
     checkRecipient(claims, issuer.trusted);

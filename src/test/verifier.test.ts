@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { createHmac, createPublicKey } from "node:crypto";
+import { createHmac, createPublicKey, sign as signBytes } from "node:crypto";
 import type { JwtHeader } from "jsonwebtoken";
 
 import {
@@ -93,6 +93,22 @@ describe("OidcVerifier.verify", () => {
 
     for (const key of keys) {
       const claims = await verifier.verify(provider.token({}, {}, key));
+      assert.strictEqual(claims.sub, "user-1");
+    }
+  });
+
+  it("reads the key ID of a header in UTF-8 or Latin-1", async () => {
+    const key = rsaKey("cl\u00e9");
+    provider.published.push(publish(key));
+    const header = { alg: key.algorithm, kid: key.kid };
+    const token = resign(provider.token(), header, (input) =>
+      signBytes("sha256", Buffer.from(input), key.privateKey).toString(
+        "base64url",
+      ),
+    );
+
+    for (const signed of [token, provider.token({}, {}, key)]) {
+      const claims = await trusting().verifier.verify(signed);
       assert.strictEqual(claims.sub, "user-1");
     }
   });

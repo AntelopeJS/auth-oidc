@@ -38,6 +38,32 @@ function decodeToken(token: string): Jwt | null {
   }
 }
 
+function isKeyHeader(value: unknown): value is { kid: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "kid" in value &&
+    typeof value.kid === "string"
+  );
+}
+
+/**
+ * The key ID in UTF-8, as RFC 7515 encodes it, or else as `decode` reads it: in
+ * Latin-1, the encoding jsonwebtoken signs a header with.
+ */
+function readKeyId(token: string, decoded: string): string {
+  if (!/[\u0080-\uffff]/.test(decoded)) {
+    return decoded;
+  }
+  const encoded = token.slice(0, token.indexOf("."));
+  const header: unknown = JSON.parse(
+    Buffer.from(encoded, "base64url").toString(),
+  );
+  return isKeyHeader(header) && !header.kid.includes("\ufffd")
+    ? header.kid
+    : decoded;
+}
+
 function isClaimsSet(payload: Jwt["payload"] | null): payload is JwtPayload {
   return (
     typeof payload === "object" && payload !== null && !Array.isArray(payload)
@@ -67,7 +93,7 @@ function readToken(token: string): UnverifiedToken {
   }
   return {
     algorithm: header.alg,
-    kid: header.kid,
+    kid: readKeyId(token, header.kid),
     issuer: payload.iss,
     claims: payload,
   };

@@ -21,7 +21,10 @@ export interface SigningKey {
   algorithms: Algorithm[];
 }
 
-type KeyLookup = SigningKey | "unknown" | "unavailable";
+/** The keys published under one key ID, one for each algorithm they verify. */
+type KeysByAlgorithm = ReadonlyMap<string, SigningKey>;
+
+type KeyLookup = KeysByAlgorithm | "unknown" | "unavailable";
 
 const JwkMembers = ["kty", "use", "alg", "crv", "n", "e", "x", "y"] as const;
 
@@ -116,17 +119,24 @@ async function discoverJwksUri(
 
 async function fetchKeys(
   trusted: TrustedIssuer,
-): Promise<Map<string, SigningKey>> {
+): Promise<Map<string, KeysByAlgorithm>> {
   const signal = AbortSignal.timeout(FetchTimeoutMs);
   const url =
     trusted.jwksUri ?? (await discoverJwksUri(trusted.issuer, signal));
   const { keys } = await fetchDocument(url, signal, isKeySet);
-  const signingKeys = new Map<string, SigningKey>();
+  const signingKeys = new Map<string, Map<string, SigningKey>>();
   for (const jwk of keys.filter(isPublishedKey)) {
-    const key = readSigningKey(jwk);
-    if (key) {
-      signingKeys.set(jwk.kid, key);
+    const signingKey = readSigningKey(jwk);
+    if (!signingKey) {
+      continue;
     }
+    const { key, algorithms } = signingKey;
+    const byAlgorithm =
+      signingKeys.get(jwk.kid) ?? new Map<string, SigningKey>();
+    for (const algorithm of algorithms) {
+      byAlgorithm.set(algorithm, { key, algorithms: [algorithm] });
+    }
+    signingKeys.set(jwk.kid, byAlgorithm);
   }
   if (signingKeys.size === 0) {
     throw new Error(`${url} publishes no RSA or ECDSA signing key`);
@@ -161,7 +171,7 @@ export interface SigningKeysOptions {
  * while the provider does not answer.
  */
 export class SigningKeys {
-  private keys: ReadonlyMap<string, SigningKey> = new Map();
+  private keys: ReadonlyMap<string, KeysByAlgorithm> = new Map();
   private fetchedAt = Number.NEGATIVE_INFINITY;
   private attemptedAt = Number.NEGATIVE_INFINITY;
   private failing = false;

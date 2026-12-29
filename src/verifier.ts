@@ -140,7 +140,7 @@ function checkSignatureAndTimes(
       algorithms,
       ...(ignoreExpiration !== undefined && { ignoreExpiration }),
       ...(ignoreNotBefore !== undefined && { ignoreNotBefore }),
-      ...(maxAge !== undefined && { maxAge }),
+      ...(maxAge !== undefined && { maxAge: maxAge || `${maxAge}s` }),
     });
   } catch (error) {
     throw forbidden(error instanceof Error ? error.message : "jwt invalid");

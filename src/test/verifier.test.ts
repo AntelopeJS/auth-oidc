@@ -61,6 +61,23 @@ describe("OidcVerifier.verify", () => {
     });
   }
 
+  it("keeps the age limit when maxAge is 0, NaN or empty", async () => {
+    const old = provider.token({ iat: nowInSeconds() - 60 });
+    const unreadable = `"maxAge" should be a number of seconds or string representing a timespan eg: "1d", "20h", 60`;
+    const limits: [string | number, string][] = [
+      [0, "maxAge exceeded"],
+      [Number.NaN, unreadable],
+      ["", unreadable],
+    ];
+
+    for (const [maxAge, reason] of limits) {
+      await assert.rejects(
+        trusting().verifier.verify(old, { maxAge }),
+        answers(403, `Forbidden (${reason})`),
+      );
+    }
+  });
+
   it("answers 401 without a token", async () => {
     await assert.rejects(
       trusting().verifier.verify(undefined),

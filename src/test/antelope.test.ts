@@ -6,7 +6,6 @@ const provider = new FakeProvider(rsaKey("module"));
 
 export default defineConfig({
   name: "auth-oidc-test",
-  cacheFolder: ".antelope/cache",
   modules: {
     local: {
       source: { type: "local", path: "." },

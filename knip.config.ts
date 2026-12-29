@@ -1,5 +1,3 @@
 import { antelopeKnipConfig } from "@antelopejs/tooling-configs/knip";
 
-export default antelopeKnipConfig({
-  ignoreBinaries: ["ajs"],
-});
+export default antelopeKnipConfig();

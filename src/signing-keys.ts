@@ -1,4 +1,4 @@
-import { createPublicKey, type KeyObject } from "node:crypto";
+import { createPublicKey, type JsonWebKey, type KeyObject } from "node:crypto";
 import type { Algorithm } from "jsonwebtoken";
 
 import type { TrustedIssuer } from "./config";
@@ -26,11 +26,7 @@ type KeysByAlgorithm = ReadonlyMap<string, SigningKey>;
 
 type KeyLookup = KeysByAlgorithm | "unknown" | "unavailable";
 
-const JwkMembers = ["kty", "use", "alg", "crv", "n", "e", "x", "y"] as const;
-
-type PublishedKey = { kid: string } & Partial<
-  Record<(typeof JwkMembers)[number], string>
->;
+type PublishedKey = JsonWebKey & { kid: string };
 
 interface KeySet {
   keys: unknown[];
@@ -50,13 +46,7 @@ function isString(value: unknown): value is string {
 }
 
 function isPublishedKey(value: unknown): value is PublishedKey {
-  return (
-    isRecord(value) &&
-    isString(value.kid) &&
-    JwkMembers.every(
-      (member) => value[member] === undefined || isString(value[member]),
-    )
-  );
+  return isRecord(value) && isString(value.kid);
 }
 
 function isKeySet(value: unknown): value is KeySet {

@@ -106,15 +106,6 @@ export class ProfileController extends Controller("/profile") {
 
 ### Auth0
 
-```typescript fragment
-issuers: [
-  {
-    issuer: "https://my-tenant.eu.auth0.com/",
-    audience: "https://api.example.com",
-  },
-],
-```
-
 - `issuer` ends with a slash. With a custom domain, it is that domain, with the slash too.
 - `audience` is the identifier of your API in the Auth0 dashboard. The frontend must ask for that audience when it signs in. Otherwise Auth0 returns an opaque access token, which no one can verify offline.
 - Keep the signing algorithm of the API on `RS256`. The module refuses `HS256`.
@@ -229,8 +220,6 @@ These are medians of nine alternating one-second rounds on a 2.6 GHz Intel Xeon.
 
 <!-- antelopejs-docs-compat:end -->
 
-The generated table lists the interface packages and ranges this module loads, read from `package.json`.
-
 ## Contributing
 
 ```bash
@@ -242,9 +231,9 @@ pnpm knip
 pnpm test           # build, then ajs module test
 ```
 
-`pnpm test` starts Keycloak with Testcontainers, so it needs a Docker daemon. Set `KEYCLOAK_TEST_IMAGE` to test another version.
+`pnpm test` starts Keycloak with Testcontainers, so it needs a Docker daemon.
 
-Read the [contribution guidelines](CONTRIBUTING.md) before opening a pull request.
+Read the [contribution guidelines](https://github.com/AntelopeJS/.github/blob/main/CONTRIBUTING.md) before opening a pull request.
 
 ## Part of AntelopeJS
 

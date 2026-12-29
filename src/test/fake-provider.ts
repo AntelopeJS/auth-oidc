@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  createPrivateKey,
   createPublicKey,
   generateKeyPairSync,
   type JsonWebKey,
@@ -30,10 +29,6 @@ export function rsaKey(
 export function ecKey(kid: string): ProviderKey {
   const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
   return { kid, privateKey, algorithm: "ES256" };
-}
-
-export function pemKey(kid: string, pem: string): ProviderKey {
-  return { kid, privateKey: createPrivateKey(pem), algorithm: "RS256" };
 }
 
 export function publish(key: ProviderKey): JsonWebKey {

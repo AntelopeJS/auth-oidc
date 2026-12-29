@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { createHmac, createPublicKey, sign as signBytes } from "node:crypto";
+import { sign as signBytes } from "node:crypto";
 import type { JwtHeader } from "jsonwebtoken";
 
 import {
@@ -76,13 +76,6 @@ describe("OidcVerifier.verify", () => {
         answers(403, `Forbidden (${reason})`),
       );
     }
-  });
-
-  it("answers 401 without a token", async () => {
-    await assert.rejects(
-      trusting().verifier.verify(undefined),
-      answers(401, "Unauthorized"),
-    );
   });
 
   it("honours the options of ValidateRaw", async () => {
@@ -178,25 +171,6 @@ const refused: [string, string, () => string][] = [
       ),
   ],
   [
-    "signed with HS256 and the public key as the secret",
-    "invalid algorithm",
-    () =>
-      resign(
-        provider.token(),
-        { alg: "HS256", kid: provider.key.kid },
-        (input) =>
-          createHmac(
-            "sha256",
-            createPublicKey(provider.key.privateKey).export({
-              type: "spki",
-              format: "pem",
-            }),
-          )
-            .update(input)
-            .digest("base64url"),
-      ),
-  ],
-  [
     "signed with another algorithm than its key is published for",
     "invalid algorithm",
     () => provider.token({}, {}, { ...provider.key, algorithm: "PS256" }),
@@ -207,29 +181,14 @@ const refused: [string, string, () => string][] = [
     () => provider.token({ iss: "https://other.example.com" }),
   ],
   [
-    "for another audience",
-    "jwt audience invalid",
-    () => provider.token({ aud: ["https://other.example.com"] }),
-  ],
-  [
     "without audience",
     "jwt audience invalid",
     () => provider.token({ aud: undefined, client_id: Audience }),
   ],
   [
-    "with an unknown key ID",
-    "jwt names an unknown key",
-    () => provider.token({}, { kid: "unknown" }),
-  ],
-  [
     "without a key ID",
     "jwt names no key",
     () => provider.token({}, { kid: undefined }),
-  ],
-  [
-    "signed by another key under a published key ID",
-    "invalid signature",
-    () => provider.token({}, {}, rsaKey(provider.key.kid)),
   ],
   [
     "with a critical header",

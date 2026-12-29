@@ -147,7 +147,6 @@ function checkSignatureAndTimes(
   }
 }
 
-/** Verifies the tokens of the trusted issuers against the keys they publish. */
 export class OidcVerifier {
   private readonly issuers: ReadonlyMap<string | undefined, Issuer>;
 

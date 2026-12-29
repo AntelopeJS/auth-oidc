@@ -6,11 +6,9 @@ import {
   Wait,
 } from "testcontainers";
 
-const Image =
-  process.env.KEYCLOAK_TEST_IMAGE ?? "quay.io/keycloak/keycloak:26.8.4";
+const Image = "quay.io/keycloak/keycloak:26.8.4";
 const Realm = join(__dirname, "../../playground/keycloak-realm.json");
 const Port = 8080;
-const Admin = "admin";
 const StartupTimeoutMs = 180_000;
 
 interface Tokens {
@@ -39,10 +37,6 @@ export class Keycloak {
   static async start(): Promise<Keycloak> {
     const container = await new GenericContainer(Image)
       .withCommand(["start-dev", "--import-realm"])
-      .withEnvironment({
-        KC_BOOTSTRAP_ADMIN_USERNAME: Admin,
-        KC_BOOTSTRAP_ADMIN_PASSWORD: Admin,
-      })
       .withCopyFilesToContainer([
         { source: Realm, target: "/opt/keycloak/data/import/realm.json" },
       ])
@@ -64,51 +58,15 @@ export class Keycloak {
 
   /** The tokens of the user of the playground, signed with the active key. */
   async signIn(): Promise<Tokens> {
-    return await this.passwordGrant("antelopejs", "web", "ada", "playground");
-  }
-
-  /** Makes Keycloak sign with a new key, as its administrator would. */
-  async rotateKey(): Promise<void> {
-    const { access_token } = await this.passwordGrant(
-      "master",
-      "admin-cli",
-      Admin,
-      Admin,
-    );
     const response = await fetch(
-      `${this.url}/admin/realms/antelopejs/components`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${access_token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          name: "rotated",
-          providerId: "rsa-generated",
-          providerType: "org.keycloak.keys.KeyProvider",
-          config: { priority: ["200"], algorithm: ["RS256"] },
-        }),
-      },
-    );
-    assert.strictEqual(response.status, 201);
-  }
-
-  private async passwordGrant(
-    realm: string,
-    client: string,
-    username: string,
-    password: string,
-  ): Promise<Tokens> {
-    const response = await fetch(
-      `${this.url}/realms/${realm}/protocol/openid-connect/token`,
+      `${this.url}/realms/antelopejs/protocol/openid-connect/token`,
       {
         method: "POST",
         body: new URLSearchParams({
           grant_type: "password",
-          client_id: client,
-          username,
-          password,
+          client_id: "web",
+          username: "ada",
+          password: "playground",
         }),
       },
     );

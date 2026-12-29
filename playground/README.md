@@ -31,15 +31,3 @@ curl -i http://127.0.0.1:5010/me -H "Authorization: Bearer $token"
 `GET /me` answers the claims of the token. It answers `401` without the header, and `403` once the token expired, five minutes later.
 
 Set `OIDC_ISSUER` and `OIDC_AUDIENCE` to try the tokens of another provider.
-
-## Compatibility
-
-<!-- antelopejs-docs-compat:start -->
-
-| Package                      | Supported | Tested with |
-| ---------------------------- | --------- | ----------- |
-| `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.2`     |
-| `@antelopejs/interface-auth` | `~0.3.0`  | `0.3.0`     |
-| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.7`     |
-
-<!-- antelopejs-docs-compat:end -->

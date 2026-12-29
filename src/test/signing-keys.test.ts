@@ -84,6 +84,7 @@ describe("the signing keys of a provider", () => {
     await assert.rejects(subject.verifier.verify(forged), UnknownKey);
 
     await subject.verifier.verify(provider.token({}, {}, next));
+    await subject.verifier.verify(provider.token());
   });
 
   it("drop a key the provider withdrew once they are ten minutes old", async () => {

@@ -216,7 +216,7 @@ These are medians of nine alternating one-second rounds on a 2.6 GHz Intel Xeon.
 | ---------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.2`     |
 | `@antelopejs/interface-auth` | `~0.3.0`  | `0.3.0`     |
-| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.7`     |
+| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.8`     |
 
 <!-- antelopejs-docs-compat:end -->
 
